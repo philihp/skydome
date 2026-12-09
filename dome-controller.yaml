@@ -16,11 +16,12 @@ esp32:
   framework:
     type: esp-idf
 
+# The component comes from this repository. To try local changes, use
+#   source: { type: local, path: components }
 external_components:
-  - source:
-      type: local
-      path: components
+  - source: github://philihp/skydome@main
     components: [gaitian_dome]
+    refresh: 1d
 
 # UART0's pins carry SR_LATCH (IO1) and fan 2 PWM (IO3): no serial console.
 # Logs go over the network.

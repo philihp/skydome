@@ -1,8 +1,13 @@
-# 盖天说 dome controller firmware
+# Sky dome
 
-Firmware for the 盖天说 dome controller, Rev B (WT32-ETH01). The controller drives a 2V geodesic dome of 40 MBI5043 tiles and shows the same Sonoran sky that the saguaro terrarium follows in Home Assistant.
+The sun and sky LED levels for the sky dome, in one place for the firmware and the web simulator. The firmware is for the dome controller, Rev B (WT32-ETH01). The controller drives a 2V geodesic dome of 40 MBI5043 tiles and shows the same Sonoran sky that the saguaro terrarium follows in Home Assistant.
 
-The design is in the doc "盖天说 Dome Controller Firmware Design".
+The design is in the doc "Dome Controller Firmware Design".
+
+The same C++ core runs in two places:
+
+- **The firmware.** ESPHome loads `components/gaitian_dome` from this repository (see `external_components` in `dome-controller.yaml`).
+- **The web simulator.** `wasm/build.sh` builds the core into `dist/skydome.wasm`, and `js/skydome.mjs` loads it. The npm package `skydome` holds these two files. CI checks that the committed `dist/skydome.wasm` is built from the source.
 
 ## Layout
 
@@ -11,6 +16,9 @@ The design is in the doc "盖天说 Dome Controller Firmware Design".
 | `dome-controller.yaml` | The ESPHome configuration for the controller |
 | `components/gaitian_dome/` | The ESPHome external component. Files that start with `esphome_` are the ESPHome glue. The other files are the pure core, which has no ESP-IDF or ESPHome headers. |
 | `test/` | Host tests, including a pin-level simulator of the 595s and the MBI5043 chains |
+| `wasm/` | The WebAssembly entry points (`api.cpp`), a small runtime and `build.sh` |
+| `js/skydome.mjs` | The JavaScript loader: `loadSkydome(urlOrBytes)` gives `setFaces`, `setSettings`, `fullLumens` and `sample(day, minutes)` |
+| `dist/skydome.wasm` | The built core (committed) |
 | `tools/dome2v.py` | Makes `dome2v.hpp`: the 40 dome faces and the default tile map |
 | `tools/sky_preview.py` | Draws golden images of the sky model |
 
@@ -30,11 +38,26 @@ The design is in the doc "盖天说 Dome Controller Firmware Design".
 ```
 cmake -S . -B build && cmake --build build && ctest --test-dir build
 python3 tools/sky_preview.py sky.png 172
+npm run build:wasm   # needs clang and wasm-ld; rebuilds dist/skydome.wasm
+npm test             # checks dist/skydome.wasm through js/skydome.mjs
 ```
+
+## Use it from JavaScript
+
+```js
+import { loadSkydome } from 'skydome'
+
+const dome = await loadSkydome(new URL('skydome/skydome.wasm', import.meta.url))
+dome.setFaces(faces)  // [{ c: [az, el], v: [[az, el] x 3] }]
+dome.setSettings({ kappa: 1, gamma: 2.5, budgetMilliamps: 14000 })
+const noon = dome.sample(172, 12 * 60)  // levels: PWM per tile per LED group, 0..1
+```
+
+Settings that are not given keep their defaults (`DEFAULT_SETTINGS`).
 
 ## Install on the controller
 
-1. Copy `dome-controller.yaml` and the `components/` folder into Home Assistant's `esphome/` folder.
+1. Copy `dome-controller.yaml` into Home Assistant's `esphome/` folder. ESPHome gets the component from this repository.
 2. Flash the first build over USB-serial, with the module off the board. UART0's pins are used for SR_LATCH and fan 2, so the controller has no serial console.
 3. After that, use OTA updates. The logs come over the network.
 
