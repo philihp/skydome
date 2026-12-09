@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Builds gaitian.wasm from the firmware core with the system clang and wasm-ld.
+# Builds skydome.wasm from the firmware core with the system clang and wasm-ld.
 # No WASI sysroot: the core uses only header-only parts of the C++ library, a tiny
 # runtime (runtime.cpp) and maths imported from JavaScript.
-# usage: wasm/build.sh [out.wasm]
+# The C++ library headers come from the newest GCC in /usr/include/c++, or from
+# GXX_VERSION when it is set (CI sets it, so the bytes match the committed build).
+# usage: wasm/build.sh [out.wasm]   (default: dist/skydome.wasm)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 core="$here/../components/gaitian_dome"
-out=${1:-"$here/gaitian.wasm"}
+out=${1:-"$here/../dist/skydome.wasm"}
 tmp=$(mktemp -d)
-gxx=$(ls -d /usr/include/c++/* | sort -V | tail -1)
+gxx=/usr/include/c++/${GXX_VERSION:-$(ls /usr/include/c++ | sort -V | tail -1)}
 ver=$(basename "$gxx")
 mkdir -p "$tmp/shim/gnu" && : > "$tmp/shim/gnu/stubs-32.h"  # glibc asks for it on 32-bit targets
 flags=(--target=wasm32 -std=c++17 -O2 -fno-exceptions -fno-rtti -fno-threadsafe-statics -nostdlib

@@ -1,0 +1,19 @@
+{
+  "name": "skydome",
+  "version": "0.1.0",
+  "description": "The sky dome's sun and sky LED levels: the firmware's C++ core, built for WebAssembly",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+https://github.com/philihp/skydome.git" },
+  "exports": {
+    ".": "./js/skydome.mjs",
+    "./skydome.mjs": "./js/skydome.mjs",
+    "./skydome.wasm": "./dist/skydome.wasm"
+  },
+  "files": ["js/skydome.mjs", "dist/skydome.wasm"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:wasm": "bash wasm/build.sh",
+    "test": "node --test \"js/*.test.mjs\""
+  }
+}
