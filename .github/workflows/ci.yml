@@ -28,7 +28,7 @@ jobs:
           bash wasm/build.sh /tmp/skydome.wasm
           cmp /tmp/skydome.wasm dist/skydome.wasm || {
             echo "dist/skydome.wasm is out of date: run 'npm run build:wasm' and commit it"; exit 1; }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm test
