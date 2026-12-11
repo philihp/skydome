@@ -31,6 +31,9 @@ struct PerLumen {
   double milliamps = 0;
 };
 
+// A group with cap 0 is switched off (for example an LED that is not fitted).
+bool usable(int g) { return kGroupTable[g].cap > 0; }
+
 // Cheapest non-negative mix for one lumen of colour `xy`, if the LEDs can make it.
 std::optional<PerLumen> cheapest(Xy xy) {
   const Xyz t = to_xyz(xy, 1);
@@ -38,6 +41,7 @@ std::optional<PerLumen> cheapest(Xy xy) {
   for (int a = 0; a < kGroups; ++a)
     for (int b = a + 1; b < kGroups; ++b)
       for (int c = b + 1; c < kGroups; ++c) {
+        if (!usable(a) || !usable(b) || !usable(c)) continue;
         const auto w = solve3({group_xyz(a), group_xyz(b), group_xyz(c)}, t);
         if (!w || (*w)[0] < -1e-12 || (*w)[1] < -1e-12 || (*w)[2] < -1e-12) continue;
         PerLumen p;
