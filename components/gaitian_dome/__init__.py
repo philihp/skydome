@@ -1,4 +1,4 @@
-"""盖天说 dome: tile output and sky model for the dome controller Rev B (WT32-ETH01)."""
+"""盖天说 dome: tile output and sky model for the dome controller Rev B and Rev C (WT32-ETH01)."""
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import pins
@@ -35,7 +35,7 @@ OUTPUT_PIN = cv.All(pins.internal_gpio_output_pin_schema, _below_32)
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(GaitianDome),
-        # Defaults are the Rev B board (routed 2026-12-04).
+        # Defaults are the Rev B and Rev C boards (routed 2026-12-04 and 2026-12-09; same pins).
         cv.Optional(CONF_SR_DATA_PIN, default="GPIO15"): OUTPUT_PIN,
         cv.Optional(CONF_SR_CLK_PIN, default="GPIO14"): OUTPUT_PIN,
         cv.Optional(CONF_SR_LATCH_PIN, default="GPIO1"): OUTPUT_PIN,

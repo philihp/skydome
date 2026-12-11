@@ -1,5 +1,6 @@
-# 盖天说 dome controller, Rev B (WT32-ETH01, mounted upside down).
-# Pin facts come from the routed board (2026-12-04); see the firmware design doc.
+# Dome controller, Rev B and Rev C (WT32-ETH01, mounted upside down).
+# Pin facts come from the routed boards (Rev B 2026-12-04, Rev C 2026-12-09; same GPIOs);
+# see the firmware design doc.
 
 esphome:
   name: dome-controller
