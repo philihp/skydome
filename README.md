@@ -1,6 +1,6 @@
 # Sky dome
 
-The sun and sky LED levels for the sky dome, in one place for the firmware and the web simulator. The firmware is for the dome controller, Rev B (WT32-ETH01). The controller drives a 2V geodesic dome of 40 MBI5043 tiles and shows the same Sonoran sky that the saguaro terrarium follows in Home Assistant.
+The sun and sky LED levels for the sky dome, in one place for the firmware and the web simulator. The firmware is for the dome controller, Rev B and Rev C (WT32-ETH01). Both revisions use the same GPIOs, so one build runs on either. The controller drives a 2V geodesic dome of 40 MBI5043 tiles and shows the same Sonoran sky that the saguaro terrarium follows in Home Assistant.
 
 The design is in the doc "Dome Controller Firmware Design".
 
@@ -54,6 +54,15 @@ const noon = dome.sample(172, 12 * 60)  // levels: PWM per tile per LED group, 0
 ```
 
 Settings that are not given keep their defaults (`DEFAULT_SETTINGS`).
+
+## Hardware
+
+| Board | Revision | Notes |
+| --- | --- | --- |
+| Dome controller | Rev C (2026-12-09) | On order (NextPCB GE8260447, 5 boards). Upside-down WT32-ETH01 footprint, D-pad moved next to the centre screw, RESET and BOOT buttons on ESP_EN and ESP_IO0. Same GPIOs as Rev B. |
+| Tile | Rev E (2026-12-09) | On order (125 tiles). MBI5043 with TOGIALED colour LEDs: 2016 red, blue and green, and a 2835 yellow (TJ-S2835UG2W8TLC9Y-A5). Same channel map, data plugs and power plug as Rev D. |
+
+The LED group table in `color.hpp` uses datasheet values. Measure one lit Rev E tile and put the real values there.
 
 ## Install on the controller
 
