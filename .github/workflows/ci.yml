@@ -6,7 +6,7 @@ on:
 
 jobs:
   core:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
       - name: Host tests of the C++ core
@@ -16,7 +16,7 @@ jobs:
           ctest --test-dir build --output-on-failure
 
   wasm:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 g++-13
