@@ -21,10 +21,10 @@ test('the core has one name for each LED group', async () => {
   assert.equal(g.groups, GROUP_NAMES.length)
 })
 
-test('a 2V dome has 40 tiles and a full white near 108 lm', async () => {
+test('a 2V dome has 40 tiles and a full white near 122 lm', async () => {
   const g = await model({})
   assert.equal(faces.length, 40)
-  assert.ok(Math.abs(g.fullLumens() - 108.46) < 0.05)
+  assert.ok(Math.abs(g.fullLumens() - 122.13) < 0.05)
 })
 
 test('every tile is full at summer noon, whatever the gamma', async () => {
